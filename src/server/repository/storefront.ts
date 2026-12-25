@@ -22,8 +22,15 @@ export async function find() {
 export async function save(input: StorefrontInput) {
   const db = await getDb();
   await ensureUploaded(db, [
-    ...input.banners.map((banner) => banner.image),
+    ...input.banners.flatMap(({ image, mobileImage }) => [
+      image,
+      ...(mobileImage ? [mobileImage] : []),
+    ]),
     ...input.collections.flatMap((section) => section.image ?? []),
+    ...input.bags.map((bag) => bag.image),
+    ...[input.wall.image, input.wall.mobileImage].filter(
+      (image) => image !== undefined,
+    ),
   ]);
   await db
     .insert(storefrontContent)

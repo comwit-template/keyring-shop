@@ -32,6 +32,7 @@ export function resetApiMocks(next: ApiMockOptions = {}) {
       notifications: [],
       movements: {},
       cart: {},
+      rings: {},
     });
     data.dashboard = {
       products: 0,

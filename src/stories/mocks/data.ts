@@ -31,6 +31,8 @@ export type MockData = {
   notifications: NotificationView[];
   movements: Record<string, MovementView[]>;
   cart: Record<string, number>;
+  /** 완성한 고리(`ringKey`)마다 담은 수. */
+  rings: Record<string, number>;
   settings: SettingsView;
   dashboard: DashboardView;
   appUser: User | null;
@@ -54,6 +56,7 @@ export function createMockData(): MockData {
     customers: [customer],
     movements: {},
     cart: { [product.skus[0].id]: 2 },
+    rings: {},
     storefront: emptyStorefront(),
     settings,
     dashboard,

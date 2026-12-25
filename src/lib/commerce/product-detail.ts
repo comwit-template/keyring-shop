@@ -1,13 +1,48 @@
 import { z } from "zod";
 import { imageSchema } from "./image";
 
+const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
 const cell = z.string().trim().max(40);
+/** 사진 한 변을 1로 본 자리. */
+const spot = z.number().min(0).max(1);
+const mm = z.number().min(1).max(600);
+
+/**
+ * 고리에 거는 상품의 자리와 크기. 첫 상품 사진은 바탕을 지운 정사각형이어야 하고, 화면은 이 값으로 모든 참을 같은 비율로 그린다.
+ * 비우면 걸 수 없는 보통 상품이다.
+ */
+export const hangSchema = z.object({
+  /** 고리에 거는 참, 참을 거는 고리, 글자를 새기는 이름표. */
+  kind: z.enum(["charm", "ring", "tag"]),
+  /** 사진 한 변에 담긴 실제 길이(mm). 이 값이 맞아야 옆의 참과 크기 비율이 맞는다. */
+  side: mm,
+  /** 걸리는 점. 참은 위쪽 작은 고리의 구멍 가운데, 고리는 못에 닿는 안쪽 위다. */
+  x: spot.default(0.5),
+  y: spot.default(0.1),
+  /** 손님에게 보이는 가로와 세로(mm). */
+  width: mm,
+  length: mm,
+  grams: z.number().min(0).max(2000),
+  /**
+   * 옵션 색을 화면에서 입힐 때 쓰는 두 장. `mask` 는 물들일 곳만 남긴 사진, `shade` 는 그 위에 얹는 그늘과 빛, 쇠고리다.
+   * 비우면 첫 상품 사진을 그대로 건다.
+   */
+  tint: z.object({ mask: imageSchema, shade: imageSchema }).optional(),
+  /** 고리에서 참이 걸리는 둥근 선의 가운데와 반지름. */
+  loop: z.object({ x: spot, y: spot, r: spot }).optional(),
+  /** 이름표에서 글자를 새기는 자리의 가운데와 글자 높이. */
+  mark: z.object({ x: spot, y: spot, size: spot }).optional(),
+});
+export type Hang = z.infer<typeof hangSchema>;
 
 /**
  * 상품 상세페이지의 본문. 상품마다 `products.detail` 에 JSON 으로 저장하고 관리자에서 고친다.
  * 모든 칸은 비워 둘 수 있고, 비운 칸은 화면에 나오지 않는다.
  */
 export const productDetailSchema = z.object({
+  /** 상품명 곁에 작게 나오는 영어 이름. */
+  label: z.string().trim().max(30).default(""),
+  hang: hangSchema.nullable().default(null),
   /** 큰 사진과 짧은 글. 위에서부터 이어진다. */
   scenes: z
     .array(
@@ -19,21 +54,21 @@ export const productDetailSchema = z.object({
     )
     .max(12)
     .default([]),
-  /** 옵션 값(예: 검정)에 붙이는 색과 사진. `value` 는 SKU 옵션 값과 같고 `image` 는 이 상품 사진 중 하나의 주소다. */
+  /**
+   * 옵션 값(예: 호박)에 붙이는 색과 사진. `value` 는 SKU 옵션 값과 같고 `image` 는 이 상품 사진 중 하나의 주소다.
+   * 거는 상품에 `hang.tint` 가 있으면 `color` 를 화면에서 입힌다.
+   */
   swatches: z
     .array(
       z.object({
         value: z.string().trim().min(1).max(60),
-        color: z
-          .string()
-          .regex(/^#[0-9a-f]{6}$/i)
-          .optional(),
+        color: hex.optional(),
         image: z.string().optional(),
       }),
     )
     .max(20)
     .default([]),
-  /** 소재, 원산지, 보관처럼 이름과 값으로 적는 정보. */
+  /** 소재, 도금, 제조국처럼 이름과 값으로 적는 정보. */
   facts: z
     .array(
       z.object({

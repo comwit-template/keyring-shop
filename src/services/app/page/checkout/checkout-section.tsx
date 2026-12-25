@@ -12,7 +12,8 @@ import { Input } from "@/lib/components/ui/input";
 import { formatMoney, addressSchema } from "@/lib/commerce";
 import { toast } from "@/lib/components/ui/toast";
 import { newRequestKey } from "@/lib/commerce-state";
-import { OrderLines } from "./order-lines";
+import { EngraveAgree } from "./engrave-agree";
+import { hasEngraving, OrderLines } from "./order-lines";
 
 export function CheckoutSection() {
   const [session, setSession] = useState<WidgetSession | null>(null);
@@ -30,6 +31,8 @@ export function CheckoutSection() {
   }));
   const request = useRef({ payload: "", key: "" });
   const [place, setPlace] = useState({ postalCode: "", address: "" });
+  const [agreed, setAgreed] = useState(false);
+  const mayOrder = agreed || !hasEngraving(items);
   const detailInput = useRef<HTMLInputElement>(null);
   if (!member)
     return (
@@ -52,7 +55,7 @@ export function CheckoutSection() {
     );
   return (
     <section className="mx-auto max-w-xl space-y-5 px-5 py-12">
-      <h1 className="text-display-sm">주문서</h1>
+      <h1 className="shop-page-title">주문서</h1>
       <OrderLines items={items} shippingFee={shipping} />
       {widget.isLoading ? (
         <p>결제 설정을 확인하고 있습니다.</p>
@@ -76,6 +79,7 @@ export function CheckoutSection() {
                 !session ||
                 session.amount !== total ||
                 pending ||
+                !mayOrder ||
                 busy
               )
                 return;
@@ -96,9 +100,10 @@ export function CheckoutSection() {
               if (request.current.payload !== payload)
                 request.current = { payload, key: newRequestKey() };
               const prepared = await actions.prepare({
-                items: items.map(({ skuId, quantity }) => ({
+                items: items.map(({ skuId, quantity, ring }) => ({
                   skuId,
                   quantity,
+                  ring,
                 })),
                 expectedTotal: total,
                 address: result.data,
@@ -156,6 +161,9 @@ export function CheckoutSection() {
             <TextField label="배송 메모">
               <Input name="memo" />
             </TextField>
+            {hasEngraving(items) && (
+              <EngraveAgree checked={agreed} onChange={setAgreed} />
+            )}
             <PaymentWidget
               settings={widget.data}
               amount={total}
@@ -163,7 +171,7 @@ export function CheckoutSection() {
             />
             {error && <p role="alert">{error}</p>}
             <Button
-              className="w-full"
+              className="h-[52px] w-full"
               size="lg"
               type="submit"
               disabled={
@@ -172,6 +180,7 @@ export function CheckoutSection() {
                 session.amount !== total ||
                 busy ||
                 pending ||
+                !mayOrder ||
                 items.some((i) => !i.purchasable)
               }
             >

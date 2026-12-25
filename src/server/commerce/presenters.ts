@@ -177,6 +177,7 @@ export function presentOrderDetail(
       refundedQuantity: i.refundedQuantity,
       refundableQuantity: i.quantity - i.refundedQuantity,
       image: i.image ? (JSON.parse(i.image) as ImageAsset) : null,
+      ring: i.ring,
     })),
     payment: order.payment ? presentPayment(order.payment) : null,
     refunds: order.refunds.map((r) => ({

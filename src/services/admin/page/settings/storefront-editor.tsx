@@ -16,6 +16,8 @@ import {
   ImageField,
 } from "@/services/admin/_components";
 
+import { HookFields } from "./hook-fields";
+
 export function StorefrontEditor() {
   const state = useStorefront((s) => ({
     data: s.data.load(),
@@ -50,8 +52,10 @@ function Editor({ initial }: { initial: StorefrontInput }) {
       pageable: { page: s.page, limit: 20 },
     }),
     filter: s.filter,
+    categories: s.categories.load(),
     actions: s.actions,
   }));
+  const categories = catalog.categories.data;
   const [section, setSection] = useState(0);
   function updateBanner(
     index: number,
@@ -92,20 +96,32 @@ function Editor({ initial }: { initial: StorefrontInput }) {
     <AdminPage width="4xl">
       <AdminSection title="홈 배너 · 진열">
         <p className="text-body text-soft-foreground">
-          위에서부터 노출합니다. 켜진 배너가 홈 첫 지면에 표시되고, 배너가
-          없으면 상품이 바로 이어집니다.
+          첫 화면은 참이 걸린 벽입니다. 그 아래로 진열, 완성품, 배너가
+          이어집니다.
         </p>
         <fieldset disabled={settings.busy || media.busy} className="space-y-6">
+          <HookFields
+            draft={draft}
+            onChange={(patch) => setDraft((old) => ({ ...old, ...patch }))}
+          />
+          <h3 className="border-t border-border pt-6 text-title-md">
+            배너와 진열
+          </h3>
           <ImageField
             label="배너 이미지 추가"
-            helperText="최대 12장. 업로드 후 설명·연결 주소를 입력하고 노출을 켜주세요."
+            helperText="가로 16:9로 최대 12장. 왼쪽에 제목이 얹히니 비워 두세요. 업로드 후 설명·연결 주소를 입력하고 노출을 켜주세요."
             disabled={draft.banners.length >= 12}
             onImage={(image) =>
               setDraft((old) => ({
                 ...old,
                 banners: [
                   ...old.banners,
-                  { image, alt: "", href: "/products", enabled: false },
+                  {
+                    image,
+                    alt: "",
+                    href: "/products",
+                    enabled: false,
+                  },
                 ],
               }))
             }
@@ -122,6 +138,35 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 alt={banner.alt}
                 className="max-h-48 w-full object-contain"
               />
+              <div className="flex items-end gap-3">
+                {banner.mobileImage && (
+                  <>
+                    <img
+                      src={banner.mobileImage.thumb ?? banner.mobileImage.url}
+                      width={banner.mobileImage.width}
+                      height={banner.mobileImage.height}
+                      alt={`배너 ${index + 1} 휴대폰 사진`}
+                      className="h-32 w-auto rounded-control"
+                    />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() =>
+                        updateBanner(index, { mobileImage: undefined })
+                      }
+                    >
+                      휴대폰 사진 제거
+                    </Button>
+                  </>
+                )}
+              </div>
+              <ImageField
+                label={
+                  banner.mobileImage ? "휴대폰 사진 바꾸기" : "휴대폰 사진"
+                }
+                helperText="세로 4:5로 올립니다. 위쪽은 비워 두세요. 없으면 가로 사진을 잘라 씁니다."
+                onImage={(mobileImage) => updateBanner(index, { mobileImage })}
+              />
               <TextField label={`배너 ${index + 1} 설명`} required>
                 <Input
                   value={banner.alt}
@@ -132,31 +177,34 @@ function Editor({ initial }: { initial: StorefrontInput }) {
               </TextField>
               <TextField
                 label="제목"
-                helperText="비우면 사진만 나옵니다. 글자가 들어간 사진이면 비워두세요."
+                helperText="사진 위에 얹습니다. 비우면 사진만 나옵니다."
               >
                 <Input
                   value={banner.title ?? ""}
-                  maxLength={60}
+                  maxLength={40}
                   onChange={(event) =>
                     updateBanner(index, { title: event.target.value })
                   }
                 />
               </TextField>
-              <TextField label="짧은 설명">
+              <TextField
+                label="짧은 설명"
+                helperText="제목 아래에 한 줄로 나옵니다."
+              >
                 <Input
                   value={banner.text ?? ""}
-                  maxLength={120}
+                  maxLength={60}
                   onChange={(event) =>
                     updateBanner(index, { text: event.target.value })
                   }
                 />
               </TextField>
-              <TextField label="바탕색">
+              <TextField label="바탕색" helperText="사진이 뜨기 전에 보입니다.">
                 <Input
                   bare
                   type="color"
                   className="size-9 cursor-pointer rounded-control"
-                  value={banner.color ?? "#f3f3f3"}
+                  value={banner.color ?? "#4b3a1c"}
                   onChange={(event) =>
                     updateBanner(index, { color: event.target.value })
                   }
@@ -248,7 +296,9 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => updateCollection(index, { image: undefined })}
+                    onClick={() =>
+                      updateCollection(index, { image: undefined })
+                    }
                   >
                     사진 제거
                   </Button>
@@ -256,7 +306,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
               ) : null}
               <ImageField
                 label={collection.image ? "사진 바꾸기" : "큰 사진"}
-                helperText="상품 옆에 크게 놓입니다. 비우면 상품만 나옵니다."
+                helperText="상품 옆에 크게 놓입니다. 상품 네 개와 어울립니다. 비우면 상품만 나옵니다."
                 onImage={(image) => updateCollection(index, { image })}
               />
               <div className="flex flex-wrap gap-2">
@@ -300,9 +350,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() =>
-                    updateCollection(index, { productIds: [] })
-                  }
+                  onClick={() => updateCollection(index, { productIds: [] })}
                 >
                   선택 초기화
                 </Button>

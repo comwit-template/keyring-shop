@@ -7,6 +7,7 @@ import { Textarea } from "@/lib/components/ui/textarea";
 import { TextField } from "@/lib/components/ui/text-field";
 import type { ProductDetail, ProductInput } from "@/lib/commerce";
 import { ImageField } from "@/services/admin/_components";
+import { HangFields } from "./hang-fields";
 
 type Table = ProductDetail["table"];
 const tableToText = ({ columns, rows }: Table) =>
@@ -33,7 +34,7 @@ function swap<T>(items: T[], index: number, other: number) {
   return next;
 }
 
-/** 상세페이지 본문: 큰 사진과 글, 옵션별 사진, 상품 정보, 표, 안내. 비운 칸은 화면에 나오지 않는다. */
+/** 상세페이지 본문: 영어 이름, 고리에 거는 크기와 자리, 큰 사진과 글, 옵션별 색, 상품 정보, 표, 안내. 비운 칸은 화면에 나오지 않는다. */
 export function DetailEditor({
   draft,
   onChange,
@@ -41,7 +42,7 @@ export function DetailEditor({
   draft: ProductInput;
   onChange(draft: ProductInput): void;
 }) {
-  const { scenes, swatches, facts, table, notice } = draft.detail;
+  const { label, scenes, swatches, facts, table, notice } = draft.detail;
   const [tableText, setTableText] = useState(() => tableToText(table));
   const update = (patch: Partial<ProductDetail>) =>
     onChange({ ...draft, detail: { ...draft.detail, ...patch } });
@@ -53,6 +54,17 @@ export function DetailEditor({
 
   return (
     <div className="space-y-8">
+      <TextField label="영어 이름" helperText="상세에서 상품명 위에 나옵니다.">
+        <Input
+          value={label}
+          maxLength={30}
+          placeholder="Horse"
+          onChange={(event) => update({ label: event.target.value })}
+        />
+      </TextField>
+
+      <HangFields draft={draft} onChange={(hang) => update({ hang })} />
+
       <Group title="큰 사진과 글">
         {scenes.map((scene, index) => (
           <div key={scene.image.url + index} className="flex gap-4">
@@ -160,8 +172,7 @@ export function DetailEditor({
                 onClick={() =>
                   update({
                     swatches: replace(swatches, index, {
-                      image:
-                        swatch.image === image.url ? undefined : image.url,
+                      image: swatch.image === image.url ? undefined : image.url,
                     }),
                   })
                 }
@@ -197,7 +208,8 @@ export function DetailEditor({
           </div>
         ) : null}
         <p className="text-body-sm text-muted-foreground">
-          SKU 옵션 값을 고르면 그 옵션을 선택했을 때 연결한 사진이 나옵니다.
+          색을 화면에서 입히는 참은 여기 적은 색으로 보입니다. 그 밖의 상품은
+          옵션을 선택했을 때 연결한 사진이 나옵니다.
         </p>
       </Group>
 
@@ -218,7 +230,7 @@ export function DetailEditor({
             />
             <Input
               aria-label={`정보 ${index + 1} 내용`}
-              placeholder="면 100%"
+              placeholder="확인한 그대로"
               maxLength={200}
               value={fact.value}
               onChange={(event) =>
@@ -268,7 +280,9 @@ export function DetailEditor({
             value={tableText}
             onChange={(event) => {
               setTableText(event.target.value);
-              update({ table: { ...table, ...textToTable(event.target.value) } });
+              update({
+                table: { ...table, ...textToTable(event.target.value) },
+              });
             }}
           />
         </TextField>

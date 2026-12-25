@@ -1,5 +1,10 @@
 "use client";
+import { formatMoney } from "@/lib/commerce";
 import { useOrders } from "@/services/app/state/orders";
+import { parseRing, splitRings } from "@/lib/ring";
+import { commerceText } from "@/lib/ui-text";
+import { LineThumb } from "@/services/app/_components/line-thumb";
+import { RingThumb, useRingViews } from "@/services/app/_components/ring-line";
 import { Button } from "@/lib/components/ui/button";
 import { Alert } from "@/lib/components/ui/alert";
 export { OrderDetailSkeleton } from "./skeleton";
@@ -10,6 +15,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
     error: s.error,
     actions: s.actions,
   }));
+  const { products } = useRingViews();
   const order = state.detail.data;
   if (state.detail.isError)
     return (
@@ -24,38 +30,56 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
         주문을 불러오는 중…
       </p>
     );
+  const { rings, loose } = splitRings(order.items);
   return (
-    <main className="shop-section">
+    <main className="shop-section sk-narrow">
       <h1 className="shop-page-title">주문 상세</h1>
       <p>
         {order.number} · {order.createdLabel}
       </p>
-      <p className="mt-3">
+      <p className="mt-1 mb-8">
         {order.statusLabel} · {order.paymentLabel} · {order.fulfillmentLabel}
       </p>
       <ul className="shop-cart-list">
-        {order.items.map((item) => (
+        {rings.map(({ key, lines, quantity, unitPrice }) => {
+          const { mark } = parseRing(key);
+          return (
+            <li key={key}>
+              <RingThumb ringKey={key} products={products} />
+              <div>
+                <h2>내가 건 고리</h2>
+                <ul className="sk-ring-lines">
+                  {lines.map((line) => (
+                    <li key={line.id}>
+                      {line.name}
+                      {line.optionLabel !== commerceText.defaultOption &&
+                        ` ${line.optionLabel}`}
+                    </li>
+                  ))}
+                  {mark && <li>새길 글자 {mark}</li>}
+                </ul>
+                <p>{quantity}개</p>
+              </div>
+              <strong>{formatMoney(unitPrice * quantity)}</strong>
+            </li>
+          );
+        })}
+        {loose.map((item) => (
           <li key={item.id}>
-            {item.image && (
-              <img
-                src={item.image.thumb ?? item.image.url}
-                width={item.image.width}
-                height={item.image.height}
-                alt=""
-                className="w-20"
-              />
-            )}
+            <LineThumb line={item} products={products} />
             <div>
               <h2>{item.name}</h2>
               <p>
-                {item.optionLabel} · {item.quantity}개
+                {item.optionLabel !== commerceText.defaultOption &&
+                  `${item.optionLabel} · `}
+                {item.quantity}개
               </p>
-              <strong>{item.priceLabel}</strong>
             </div>
+            <strong>{formatMoney(item.unitPrice * item.quantity)}</strong>
           </li>
         ))}
       </ul>
-      <dl className="my-8 grid gap-3">
+      <dl className="sk-facts my-8">
         <div>
           <dt>상품 금액</dt>
           <dd>{order.subtotalLabel}</dd>

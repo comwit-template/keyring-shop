@@ -15,10 +15,18 @@ export function samplePhotos(): Record<string, string> {
     ...products.flatMap(({ images, detail }) => [
       ...images,
       ...detail.scenes.map((scene) => scene.image),
+      ...Object.values(detail.hang?.tint ?? {}),
     ]),
     ...categories.flatMap((category) => category.image ?? []),
-    ...home.banners.map((banner) => banner.image),
+    ...home.banners.flatMap(({ image, mobileImage }) => [
+      image,
+      ...(mobileImage ? [mobileImage] : []),
+    ]),
     ...home.collections.flatMap((section) => section.image ?? []),
+    ...home.bags.map((bag) => bag.image),
+    ...[home.wall.image, home.wall.mobileImage].filter(
+      (image) => image !== undefined,
+    ),
   ];
   return Object.fromEntries(images.map(({ url }) => [url, "public" + url]));
 }
@@ -68,6 +76,17 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
           images: product.images.map(uploaded),
           detail: {
             ...detail,
+            hang: detail.hang && {
+              ...detail.hang,
+              ...(detail.hang.tint
+                ? {
+                    tint: {
+                      mask: uploaded(detail.hang.tint.mask),
+                      shade: uploaded(detail.hang.tint.shade),
+                    },
+                  }
+                : {}),
+            },
             scenes: detail.scenes.map((scene) => ({
               ...scene,
               image: uploaded(scene.image),
@@ -114,6 +133,9 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
       banners: home.banners.map((banner) => ({
         ...banner,
         image: uploaded(banner.image),
+        ...(banner.mobileImage
+          ? { mobileImage: uploaded(banner.mobileImage) }
+          : {}),
         // 견본 주소의 카테고리와 상품은 slug 이므로 저장된 id 로 바꾼다.
         href: banner.href
           .replace(
@@ -121,7 +143,7 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
             (slug) => categoryIds.get(slug) ?? slug,
           )
           .replace(
-            /(?<=^\/products\/).+$/,
+            /(?<=^\/products\/)[^?]+/,
             (slug) => productIds.get(slug) ?? slug,
           ),
       })),
@@ -130,6 +152,19 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
         ...(image ? { image: uploaded(image) } : {}),
         productIds: products.flatMap((p) => productIds.get(p.slug) ?? []),
       })),
+      wall: {
+        ...(home.wall.image ? { image: uploaded(home.wall.image) } : {}),
+        ...(home.wall.mobileImage
+          ? { mobileImage: uploaded(home.wall.mobileImage) }
+          : {}),
+        productIds: home.wall.productIds.flatMap(
+          (id) => productIds.get(id) ?? [],
+        ),
+      },
+      ring: home.ring,
+      bags: home.bags.map((bag) => ({ ...bag, image: uploaded(bag.image) })),
+      // 완성품은 SKU 코드로 적혀 있어 옮겨도 그대로다.
+      sets: home.sets,
     });
   return { added, homeKept };
 }

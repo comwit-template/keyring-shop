@@ -1,0 +1,65 @@
+<!doctype html>
+<!--
+  공유 이미지 원본. 1200×630 으로 찍은 것이 public/og.png 다. 이름과 사진을 바꾸면 여기도 고친다.
+  프로젝트 폴더에서 `python3 -m http.server 8000` 을 띄우고 http://localhost:8000/docs/brand/og.html 을 연다.
+-->
+<html lang="ko">
+  <meta charset="utf-8" />
+  <style>
+    @font-face {
+      font-family: Besley;
+      src: url(../../src/app/fonts/BesleyVariable.woff2);
+      font-weight: 400 900;
+    }
+    body {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      margin: 0;
+      overflow: hidden;
+      background: #a9781f url(../../public/sample/wall.webp) center / cover;
+    }
+    h1 {
+      position: absolute;
+      top: 221px;
+      left: 78px;
+      display: grid;
+      place-items: center;
+      width: 600px;
+      height: 186px;
+      margin: 0;
+      background: url(../../public/brand/plate.webp) center / 100% 100%;
+      filter: drop-shadow(0 6px 7px rgb(40 24 0 / 36%));
+      font: 520 98px/1 Besley;
+      letter-spacing: -0.02em;
+      color: rgb(56 34 4 / 88%);
+      text-shadow:
+        0 2px 0 rgb(255 240 196 / 70%),
+        0 -1px 0 rgb(30 16 0 / 55%);
+    }
+    #ring {
+      position: absolute;
+      top: 58px;
+      left: 935px;
+    }
+    #nail {
+      position: absolute;
+      top: 34px;
+      left: 913px;
+      z-index: 20;
+      width: 44px;
+      filter: drop-shadow(0 3px 3px rgb(40 24 0 / 45%));
+    }
+  </style>
+  <h1>Spare Key</h1>
+  <div id="ring"></div>
+  <img id="nail" src="../../public/brand/nail.webp" alt="" />
+  <script type="module">
+    import { drawRing } from "./draw.js";
+    await drawRing(document.querySelector("#ring"), {
+      ring: "brass-ring",
+      charms: ["glass-drop", "shell", "leather-tassel", "knot", "leather-key"],
+      mm: 3.45,
+    });
+  </script>
+</html>

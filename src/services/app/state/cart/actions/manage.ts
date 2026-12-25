@@ -6,15 +6,26 @@ import type { CartActions } from "../types";
 export const manageActions = action<CartActions>(({ state }) => {
   class CartActions {
     private model = state(cart);
-    async add(skuId: string, quantity: number) {
+    add(skuId: string, quantity: number) {
+      return this.put(async () => {
+        const { items } = await api.find();
+        const saved = items.find((item) => item.skuId === skuId && !item.ring);
+        await api.setQuantity(skuId, (saved?.quantity ?? 0) + quantity);
+      });
+    }
+    addRing(key: string) {
+      return this.put(async () => {
+        const { items } = await api.find();
+        const saved = items.find((item) => item.ring === key);
+        await api.setRing(key, (saved?.quantity ?? 0) + 1);
+      });
+    }
+    private async put(work: () => Promise<void>) {
       if (this.model.isSaving) return false;
       this.model.isSaving = true;
       this.model.error = null;
       try {
-        const current = await api.find();
-        const previous =
-          current.items.find((item) => item.skuId === skuId)?.quantity ?? 0;
-        await api.setQuantity(skuId, previous + quantity);
+        await work();
         await this.refresh();
         return true;
       } catch (error) {
@@ -31,6 +42,12 @@ export const manageActions = action<CartActions>(({ state }) => {
     async setQuantity(skuId: string, quantity: number) {
       await mutate(this.model, async () => {
         await api.setQuantity(skuId, quantity);
+        await this.refresh();
+      });
+    }
+    async setRing(key: string, quantity: number) {
+      await mutate(this.model, async () => {
+        await api.setRing(key, quantity);
         await this.refresh();
       });
     }

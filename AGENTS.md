@@ -32,7 +32,7 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   `src/services/app/state/source.ts` picks `src/lib/sample-shop`, and the cart and
   orders stay in the visitor's browser. There is no login or payment.
 - Until then, change products, detail pages, banners and home sections in
-  `src/lib/sample-shop/items.ts`, pictures in `public/sample/`, and the shop name,
+  `src/lib/sample-shop/items.ts`, pictures in `public/sample/` and `public/brand/`, and the shop name,
   opening hours and business details in `src/lib/shop-info.ts`.
 - Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
   Share images need it; without it they point to `localhost`.
@@ -43,14 +43,15 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   running on samples with no database or photo storage yet, and give this message to
   copy and fill in:
 
-  > 이 사이트를 우리 가게에 맞게 바꿔 줘.
+  > 이 사이트를 우리 키링 가게에 맞게 바꿔 줘.
   >
-  > 상호:
-  > 하는 일:
-  > 전화번호와 이메일:
-  > 주소와 영업시간:
-  > 대표 상품과 가격:
-  > 배송비와 무료 배송 기준:
+  > 브랜드 이름:
+  > 파는 참과 고리, 가격:
+  > 소재와 도금, 무게:
+  > 한 고리에 걸 수 있는 개수:
+  > 새길 수 있는 글자:
+  > 만드는 데 걸리는 날:
+  > 배송비와 교환·반품 기준, 사업자 정보:
   > 원하는 색이나 분위기:
   >
   > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 상품을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 주문을 받게 바꿔서 배포해 줘.
@@ -62,13 +63,6 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - "DB 연동해줘", "스토리지 연동해줘", or a request to edit products in the admin, start
   selling or take orders mean the same skill from its connect step, with the sample as it is.
 - Never add a second sample path or connect sample orders to payment.
-
-## First shop request
-
-For the first storefront request in a generated project, use the `shop-setup` skill
-while it is installed. It selects a brand reference, preserves commerce/admin
-behavior, shapes the sample shop and removes only its own bootstrap files
-after successful checks. Do not run that one-time cleanup in this source repository.
 
 ## Development Flow
 
@@ -278,8 +272,42 @@ first-time app setup again. Preserve checkout's layout and payment widget lifecy
 when extending navigation. No migration in `migrations/` is applied by the template;
 `open-shop` applies them once the user has agreed.
 
-A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): scenes,
-swatches, facts, table, notice. A home section with an `image` shows it large beside its
+The look is one idea: a locksmith's wall in mustard suede. The first screen (`HookWall`) has fourteen
+brass nails with a charm on each, a small paper price tag under every nail, and one big empty brass
+ring in the middle. The brand name is engraved on a brass plate (`public/brand/plate.webp`).
+
+「고리에 걸기」 is the one signature feature. Rules live in `src/lib/ring.ts` (pure functions, used by the
+screen, the sample cart and the server); interaction lives in `HookBoard`, `Peg` and `RingZone`
+(`src/services/app/_components/hook-board.tsx`); drawing lives in `piece.tsx`.
+
+- **One scale.** `--mm` is the length of one millimetre. Every charm, ring and nail is sized from it and
+  from `detail.hang` (`side` = real length of the photo's side, `x`/`y` = the point it hangs from).
+  Never size a charm in px or crop its photo: neighbours would stop matching. A screen only sets `--mm`.
+- **A finished ring is one string**, `ringKey`: `ring.tag.charm.charm~AB`, made of SKU codes in hanging
+  order plus the engraving. The address (`/ring?r=`), `home.sets`, `cart_items.ring` and
+  `order_items.ring` all hold it. Changing a SKU code breaks saved links and sets that use it.
+- **Stock belongs to the SKU.** A cart line is unique by SKU + ring. `cartRepository.setRing` puts every
+  part in at the same quantity or nothing; stock is checked against singles and other rings together.
+  `orderRepository.create` refuses a ring with a missing part or a different quantity, and reserves
+  each SKU once. `checkRing` is the only place that decides whether a ring may be sold.
+- Pointer, touch and keyboard must keep doing the same things: click hangs and unhangs, drag hangs,
+  reorders and drops, arrows reorder, Delete drops, and a status line says what happened. On touch a
+  charm lifts after a short hold so that a swipe still scrolls.
+- The visitor's own ring stays in the browser (`state/ring`). `useMyRing` returns an empty ring until
+  the part is hydrated. A ring opened from an address is edited in the address and never overwrites
+  the visitor's own.
+- Glass and cord are one photo each: `hang.tint.mask` is filled with the option's color
+  (`detail.swatches`) and `hang.tint.shade` lies on top. New color = new option + color, no photo.
+- New cut-outs: `pnpm charms:cut <photo> <product id>` (photo rules at the top of
+  `scripts/cut-charms.mjs`). It measures the hanging point and writes `sample-shop/hang.json`.
+
+Keep materials, plating, origin and weight as the owner confirmed them. The sample is for age 14 and up;
+selling to children needs a safety certificate. Show the small-parts and metal-allergy notice on every
+detail page, and `shopInfo.exchange` and `shopInfo.engraved` before ordering. Do not copy a known
+brand's logo shape or character.
+
+A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): label, hang,
+scenes, swatches, facts, table, notice. A home section with an `image` shows it large beside its
 products, so it also serves as a lookbook entry. Whatever a design adds to a screen must
 be editable in the admin and copied by `pnpm seed:catalog`.
 

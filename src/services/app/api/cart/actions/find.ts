@@ -16,6 +16,7 @@ async function _find(): Promise<Types.CartView> {
       totalLabel: input.formatMoney(result.total),
       items: result.items.map((r) => ({
         skuId: r.sku.id,
+        ring: r.item.ring,
         productId: r.product.id,
         image: JSON.parse(r.product.images)[0] ?? null,
         name: r.product.name,
@@ -29,7 +30,11 @@ async function _find(): Promise<Types.CartView> {
           r.sku.active &&
           !r.product.deletedAt &&
           r.product.status === "active" &&
-          r.sku.onHand - r.sku.reserved >= r.item.quantity,
+          // 같은 SKU 가 낱개와 고리에 나뉘어 있으면 모두 더해서 본다.
+          r.sku.onHand - r.sku.reserved >=
+            result.items
+              .filter((other) => other.sku.id === r.sku.id)
+              .reduce((sum, other) => sum + other.item.quantity, 0),
       })),
     };
   });

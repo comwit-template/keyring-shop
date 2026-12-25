@@ -1,0 +1,32 @@
+<!doctype html>
+<!--
+  앱 아이콘 원본. 1024×1024 로 찍어 `pnpm brand:icons <사진>` 에 넣는다.
+  프로젝트 폴더에서 `python3 -m http.server 8000` 을 띄우고 http://localhost:8000/docs/brand/icon.html 을 연다.
+-->
+<html lang="ko">
+  <meta charset="utf-8" />
+  <style>
+    body {
+      position: relative;
+      width: 1024px;
+      height: 1024px;
+      margin: 0;
+      overflow: hidden;
+      background: #a9781f url(../../public/sample/wall.webp) center / cover;
+    }
+    #ring {
+      position: absolute;
+      top: 118px;
+      left: 512px;
+    }
+  </style>
+  <div id="ring"></div>
+  <script type="module">
+    import { drawRing } from "./draw.js";
+    await drawRing(document.querySelector("#ring"), {
+      ring: "brass-ring",
+      charms: ["glass-drop"],
+      mm: 6.6,
+    });
+  </script>
+</html>

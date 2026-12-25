@@ -390,12 +390,129 @@ describe("payment reconciliation and refunds", () => {
     await payments.queueWebhook("event-cart", data.paymentKey);
     await payments.receiveWebhook("event-cart", data.paymentKey);
     const left = (await cart.find(customer.id)).items;
+    expect(left.map((row) => [row.sku.code, row.item.quantity]).sort()).toEqual(
+      [
+        ["CAP", 1],
+        ["TEE-M", 1],
+      ],
+    );
+  });
+  it("sells a finished ring as one set, shares its stock with single charms and keeps the engraving", async () => {
+    const image = { url: "https://assets.invalid/x.webp", width: 9, height: 9 };
+    const size = { side: 50, x: 0.5, y: 0.1, width: 20, length: 40, grams: 9 };
+    const make = async (
+      code: string,
+      price: number,
+      hang: ProductInput["detail"]["hang"],
+    ) => {
+      const id = await catalog.save(
+        {
+          ...draft,
+          name: code,
+          slug: code.toLowerCase(),
+          detail: { ...emptyProductDetail(), hang },
+          skus: [{ ...draft.skus[0], code, price }],
+        },
+        "admin-test",
+      );
+      // 사진 올리기는 다른 테스트가 본다.
+      await context
+        .db!.update(schema.products)
+        .set({ images: JSON.stringify([image]) })
+        .where(eq(schema.products.id, id));
+      const sku = (await catalog.findById(id)).skus[0].id;
+      await catalog.adjustStock(
+        { skuId: sku, quantity: 5, reason: "초기 입고", requestKey: uuid() },
+        "admin-test",
+      );
+      return { id, sku };
+    };
+    const ring = await make("HOOP", 20000, { ...size, kind: "ring" });
+    const tag = await make("TAG", 9000, { ...size, kind: "tag" });
+    const horse = await make("HORSE", 15000, { ...size, kind: "charm" });
+    const shell = await make("SHELL", 7000, { ...size, kind: "charm" });
+    const key = "HOOP.TAG.SHELL.HORSE~SK";
+    const bySku = async (id: string) => (await catalog.findById(id)).skus[0];
+
+    await cart.setRing(customer.id, key, 2);
+    await cart.setQuantity(customer.id, horse.sku, 3);
+    const saved = await cart.find(customer.id);
+    expect(saved.subtotal).toBe(51000 * 2 + 15000 * 3);
     expect(
-      left.map((row) => [row.sku.code, row.item.quantity]).sort(),
-    ).toEqual([
-      ["CAP", 1],
-      ["TEE-M", 1],
-    ]);
+      saved.items.map(({ sku, item }) => [sku.code, item.ring, item.quantity]),
+    ).toEqual(
+      expect.arrayContaining([
+        ["HOOP", key, 2],
+        ["TAG", key, 2],
+        ["SHELL", key, 2],
+        ["HORSE", key, 2],
+        ["HORSE", "", 3],
+      ]),
+    );
+    expect(saved.items).toHaveLength(5);
+    // 말은 다섯뿐이라 낱개도 고리도 더 담기지 않고, 고리의 다른 것도 그대로다.
+    await expect(cart.setQuantity(customer.id, horse.sku, 4)).rejects.toThrow(
+      "담을 수 있어요",
+    );
+    await expect(cart.setRing(customer.id, key, 3)).rejects.toThrow(
+      "담을 수 있어요",
+    );
+    expect((await cart.find(customer.id)).subtotal).toBe(saved.subtotal);
+    for (const wrong of [
+      "HOOP.TAG.SHELL.HORSE~TOOLONG",
+      "HOOP..SHELL.MISSING",
+      "SHELL..HORSE",
+      "HOOP.",
+      key.toLowerCase(),
+    ])
+      await expect(cart.setRing(customer.id, wrong, 1)).rejects.toThrow();
+
+    const request = {
+      ...input(),
+      items: saved.items.map(({ item }) => ({
+        skuId: item.skuId,
+        quantity: item.quantity,
+        ring: item.ring,
+      })),
+      expectedTotal: saved.total,
+    };
+    // 고리에서 하나를 빼거나 수량을 달리한 주문은 받지 않는다.
+    for (const items of [
+      request.items.filter((line) => line.skuId !== shell.sku),
+      request.items.map((line) =>
+        line.skuId === shell.sku ? { ...line, quantity: 1 } : line,
+      ),
+    ])
+      await expect(
+        orders.create(
+          { ...request, items, expectedTotal: undefined, requestKey: uuid() },
+          customer,
+        ),
+      ).rejects.toThrow("고리에 걸린 상품");
+
+    const order = await orders.create(request, customer);
+    expect((await orders.create(request, customer)).id).toBe(order.id);
+    expect(order.total).toBe(saved.total);
+    expect((await bySku(horse.id)).reserved).toBe(5);
+    expect((await bySku(ring.id)).reserved).toBe(2);
+    const { items } = await orders.findById(order.id);
+    expect(items.filter((item) => item.ring === key)).toHaveLength(4);
+    expect(items.filter((item) => !item.ring)).toHaveLength(1);
+
+    // 결제하면 고리와 낱개가 함께 장바구니에서 빠지고 재고는 SKU 하나로 준다.
+    const data = remote(order);
+    vi.spyOn(toss, "confirm").mockResolvedValue(data);
+    await payments.confirm(
+      {
+        orderId: order.number,
+        paymentKey: data.paymentKey,
+        amount: order.total,
+      },
+      customer.id,
+    );
+    expect((await cart.find(customer.id)).items).toEqual([]);
+    expect(await bySku(horse.id)).toMatchObject({ onHand: 0, reserved: 0 });
+    expect(await bySku(tag.id)).toMatchObject({ onHand: 3, reserved: 0 });
   });
   it("empties the cart line when everything in it was paid", async () => {
     await cart.setQuantity(customer.id, skuId, 2);

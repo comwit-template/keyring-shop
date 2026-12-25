@@ -1,11 +1,7 @@
 /* oxlint-disable custom/kebab-case-filename -- Storybook CSF convention. */
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, within } from "storybook/test";
-import { Suspense } from "react";
-import Home, {
-  NewArrivals,
-  NewArrivalsSkeleton,
-} from "@/services/app/page/home";
+import { expect, within } from "storybook/test";
+import Home from "@/services/app/page/home";
 import TopLevelLayout from "@/app/(app)/(top-level)/layout";
 import { product, sampleStore } from "../fixtures";
 const meta = {
@@ -13,13 +9,7 @@ const meta = {
   parameters: { nextjs: { navigation: { pathname: "/" } } },
   render: () => (
     <TopLevelLayout>
-      <Home
-        newArrivals={
-          <Suspense fallback={<NewArrivalsSkeleton />}>
-            <NewArrivals />
-          </Suspense>
-        }
-      />
+      <Home />
     </TopLevelLayout>
   ),
 } satisfies Meta;
@@ -29,7 +19,7 @@ export const Sample: Story = {
   name: "견본 상점",
   parameters: { apiMock: { data: sampleStore } },
 };
-export const ProductsOnly: Story = { name: "배너 없음 · 실제 상품" };
+export const ProductsOnly: Story = { name: "거는 상품 없음 · 실제 상품" };
 export const ManagedCollection: Story = {
   name: "관리자 진열",
   parameters: {
@@ -89,14 +79,14 @@ export const ManagedBanners: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const region = within(
-      await canvas.findByRole("region", { name: "스토어 배너" }),
+      await canvas.findByRole("region", { name: "가게 소식" }),
     );
-    await expect(region.getAllByRole("img")).toHaveLength(2);
+    // 켜 둔 배너만 정한 순서대로 이어진다.
+    const links = region.getAllByRole("link");
+    await expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/products",
+      "/products/" + product.id,
+    ]);
     await expect(region.queryByAltText("비공개 배너")).toBeNull();
-    await userEvent.click(region.getByRole("button", { name: "다음 배너" }));
-    await expect(await region.findByText("2 / 2")).toBeVisible();
-    await expect(
-      region.getByRole("link", { name: "두 번째 배너" }),
-    ).toHaveAttribute("href", "/products/" + product.id);
   },
 };

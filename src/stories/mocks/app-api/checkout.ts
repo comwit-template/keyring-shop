@@ -15,10 +15,14 @@ export const checkout = {
       : null,
   ),
   prepare: mockApi<CheckoutAPI["prepare"]>((db, input) => {
+    const loose = input.items.filter((item) => !item.ring);
     const cart = cartView(
       db,
+      Object.fromEntries(loose.map((item) => [item.skuId, item.quantity])),
       Object.fromEntries(
-        input.items.map((item) => [item.skuId, item.quantity]),
+        input.items.flatMap((item) =>
+          item.ring ? [[item.ring, item.quantity]] : [],
+        ),
       ),
     );
     const id = crypto.randomUUID();
@@ -43,6 +47,7 @@ export const checkout = {
       items: cart.items.map((item) => ({
         id: crypto.randomUUID(),
         skuId: item.skuId,
+        ring: item.ring,
         name: item.name,
         skuCode: "STORY-SKU",
         optionLabel: item.optionLabel,

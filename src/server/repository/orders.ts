@@ -38,6 +38,7 @@ import {
   type Executor,
 } from "./commerce-support";
 import { uuid } from "./id";
+import { ringPieces } from "./rings";
 import { enqueue } from "./notifications";
 import type { PageRequest } from "./types";
 
@@ -141,33 +142,50 @@ export async function create(
           oldItems.length === input.items.length &&
           oldItems.every((i) =>
             input.items.some(
-              (n) => n.skuId === i.skuId && n.quantity === i.quantity,
+              (n) =>
+                n.skuId === i.skuId &&
+                n.quantity === i.quantity &&
+                (n.ring ?? "") === i.ring,
             ),
           ),
         "다른 주문에 사용된 요청키입니다.",
       );
       return old;
     }
+    // 고리는 걸린 것이 빠짐없이, 같은 수량으로 와야 만들 수 있다.
+    for (const key of new Set(input.items.map((i) => i.ring || ""))) {
+      if (!key) continue;
+      const lines = input.items.filter((i) => i.ring === key);
+      const pieces = await ringPieces(tx, key);
+      ensure(
+        lines.length === pieces.length &&
+          pieces.every(({ sku }) =>
+            lines.some(
+              (line) =>
+                line.skuId === sku.id && line.quantity === lines[0].quantity,
+            ),
+          ),
+        "고리에 걸린 상품이 바뀌었습니다. 장바구니를 새로고침해 주세요.",
+      );
+    }
+    // 낱개와 고리에 나뉜 같은 SKU 는 재고를 하나로 모아 잡는다.
+    const wanted = new Map<string, number>();
+    for (const { skuId, quantity } of input.items)
+      wanted.set(skuId, (wanted.get(skuId) ?? 0) + quantity);
     const rows = await tx
       .select({ sku: skus, product: products })
       .from(skus)
       .innerJoin(products, eq(products.id, skus.productId))
       .where(
         and(
-          inArray(
-            skus.id,
-            input.items.map((i) => i.skuId),
-          ),
+          inArray(skus.id, [...wanted.keys()]),
           isNull(skus.deletedAt),
           eq(skus.active, true),
           isNull(products.deletedAt),
           eq(products.status, "active"),
         ),
       );
-    ensure(
-      rows.length === input.items.length,
-      "판매 중인 SKU만 주문할 수 있습니다.",
-    );
+    ensure(rows.length === wanted.size, "판매 중인 SKU만 주문할 수 있습니다.");
     let subtotal = 0;
     for (const item of input.items) {
       const row = rows.find((r) => r.sku.id === item.skuId)!;
@@ -215,20 +233,6 @@ export async function create(
     add(tx.insert(orders).values(order));
     for (const item of input.items) {
       const row = rows.find((r) => r.sku.id === item.skuId)!;
-      add(
-        tx
-          .update(skus)
-          .set({
-            reserved: sql`${skus.reserved} + ${item.quantity}`,
-            ...updated(),
-          })
-          .where(eq(skus.id, item.skuId)),
-      );
-      ensure(
-        row.sku.onHand - row.sku.reserved >= item.quantity,
-        `${row.product.name}의 재고가 부족합니다.`,
-        "OUT_OF_STOCK",
-      );
       const images: unknown[] = JSON.parse(row.product.images);
       add(
         tx.insert(orderItems).values({
@@ -241,15 +245,33 @@ export async function create(
           unitPrice: row.sku.price,
           quantity: item.quantity,
           image: images[0] ? JSON.stringify(images[0]) : null,
+          ring: item.ring ?? "",
           ...stamp(),
         }),
+      );
+    }
+    for (const [skuId, quantity] of wanted) {
+      const row = rows.find((r) => r.sku.id === skuId)!;
+      ensure(
+        row.sku.onHand - row.sku.reserved >= quantity,
+        `${row.product.name}의 재고가 부족합니다.`,
+        "OUT_OF_STOCK",
+      );
+      add(
+        tx
+          .update(skus)
+          .set({
+            reserved: sql`${skus.reserved} + ${quantity}`,
+            ...updated(),
+          })
+          .where(eq(skus.id, skuId)),
       );
       add(
         tx.insert(inventoryReservations).values({
           id: uuid(),
           orderId: id,
-          skuId: item.skuId,
-          quantity: item.quantity,
+          skuId,
+          quantity,
           expiresAt,
           ...stamp(),
         }),

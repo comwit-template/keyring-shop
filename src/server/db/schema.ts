@@ -108,10 +108,12 @@ export const cartItems = sqliteTable(
       .notNull()
       .references(() => skus.id),
     quantity: integer("quantity").notNull(),
+    /** 완성한 고리에 걸린 것이면 그 고리(`ringKey`). 낱개는 빈 글. */
+    ring: text("ring").notNull().default(""),
     ...timestamps(),
   },
   (t) => [
-    uniqueIndex("cart_items_sku_uq").on(t.cartId, t.skuId),
+    uniqueIndex("cart_items_line_uq").on(t.cartId, t.skuId, t.ring),
     index("cart_items_sku_idx").on(t.skuId),
     check("cart_items_quantity_check", sql`${t.quantity} BETWEEN 1 AND 99`),
   ],
@@ -185,6 +187,8 @@ export const orderItems = sqliteTable(
     skuCode: text("sku_code").notNull(),
     options: text("options").notNull(),
     image: text("image"),
+    /** 완성한 고리에 걸린 것이면 그 고리(`ringKey`). 새긴 글자도 여기 있다. */
+    ring: text("ring").notNull().default(""),
     unitPrice: integer("unit_price").notNull(),
     quantity: integer("quantity").notNull(),
     refundedQuantity: integer("refunded_quantity").notNull().default(0),

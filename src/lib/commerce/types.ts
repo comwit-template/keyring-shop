@@ -79,6 +79,8 @@ export type OrderView = OrderSummary & {
     refundedQuantity: number;
     refundableQuantity: number;
     image: ImageAsset | null;
+    /** 완성한 고리에 걸린 것이면 그 고리. 낱개는 빈 글. */
+    ring: string;
   }[];
   payment: PaymentView | null;
   refunds: {
@@ -149,6 +151,8 @@ export type SettingsView = {
 export type CartView = {
   items: {
     skuId: string;
+    /** 완성한 고리에 걸린 것이면 그 고리. 낱개는 빈 글. */
+    ring: string;
     productId: string;
     image: ImageAsset | null;
     name: string;

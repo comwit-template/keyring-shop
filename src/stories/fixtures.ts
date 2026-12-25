@@ -117,6 +117,7 @@ export const order: OrderView = {
       refundedQuantity: 0,
       refundableQuantity: 2,
       image: null,
+      ring: "",
     },
   ],
   payment,
@@ -171,12 +172,19 @@ export const sampleStore = {
   categories: sampleData.categories,
   storefront: {
     banners: sampleData.home.banners,
-    collections: sampleData.home.collections.map(({ products, ...section }) => ({
-      ...section,
-      productIds: products.map((item) => item.id),
-    })),
+    collections: sampleData.home.collections.map(
+      ({ products, ...section }) => ({
+        ...section,
+        productIds: products.map((item) => item.id),
+      }),
+    ),
+    wall: sampleData.home.wall,
+    ring: sampleData.home.ring,
+    bags: sampleData.home.bags,
+    sets: sampleData.home.sets,
   },
   cart: {},
+  rings: {},
 };
 export function listQuery<T>(
   items: T[],

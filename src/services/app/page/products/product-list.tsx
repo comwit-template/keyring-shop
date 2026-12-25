@@ -1,13 +1,26 @@
 "use client";
 
+import Link from "next/link";
+import { Button } from "@/lib/components/ui/button";
 import { useCatalog } from "@/services/app/state/catalog";
+import type { RingLimits } from "@/lib/ring";
 import { storefrontText } from "@/lib/ui-text";
 import { EmptyState } from "@/lib/components/ui/empty-state";
 import { Pager } from "@/lib/components/ui/pager";
 import { ProductCard } from "@/services/app/_components/product-card";
 
+/** 한 줄에 다섯, 셋, 둘씩 건다. */
+const PAGE_SIZE = 30;
+
 // 이 목록이 받은 URL 조건을 사용한다. 상세로 전환하는 중에도 목록의 조건은 바뀌지 않는다.
-export function ProductList({ params }: { params: URLSearchParams }) {
+export function ProductList({
+  params,
+  limits,
+}: {
+  params: URLSearchParams;
+  /** 주면 카드에서 바로 고리에 건다. */
+  limits?: RingLimits;
+}) {
   const categoryId = params.get("category") || undefined;
   const search = (params.get("search") ?? "").trim().slice(0, 120);
   const raw = Number(params.get("page"));
@@ -15,7 +28,7 @@ export function ProductList({ params }: { params: URLSearchParams }) {
   const catalog = useCatalog((state) => ({
     list: state.list.suspend({
       filter: { ...state.filter, categoryId, search },
-      pageable: { page, limit: 20 },
+      pageable: { page, limit: PAGE_SIZE },
     }),
     actions: state.actions,
   }));
@@ -24,14 +37,24 @@ export function ProductList({ params }: { params: URLSearchParams }) {
   if (list.isError)
     return <p className="mt-8 text-body text-destructive">{list.error}</p>;
   if (list.data.items.length === 0)
-    return <EmptyState className="mt-8" title={storefrontText.empty} />;
+    return (
+      <EmptyState
+        className="mt-8"
+        title={storefrontText.empty}
+        action={
+          <Button asChild variant="outline">
+            <Link href="/products">전체 상품 보기</Link>
+          </Button>
+        }
+      />
+    );
 
   return (
     <>
-      <ul aria-busy={list.isFetching} className="shop-product-grid">
-        {list.data.items.map((product) => (
+      <ul aria-busy={list.isFetching} className="sk-grid">
+        {list.data.items.map((product, index) => (
           <li key={product.id}>
-            <ProductCard product={product} />
+            <ProductCard product={product} limits={limits} eager={index < 10} />
           </li>
         ))}
       </ul>

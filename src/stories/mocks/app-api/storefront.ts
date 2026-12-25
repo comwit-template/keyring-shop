@@ -1,7 +1,10 @@
+import { emptyStorefront } from "@/lib/storefront";
 import type { StorefrontAPI } from "@/services/app/api/storefront";
 import { mockApi } from "../runtime";
 export const storefront = {
   find: mockApi<StorefrontAPI["find"]>((db) => ({
+    ...emptyStorefront(),
+    ...db.storefront,
     name: db.settings.name,
     banners: db.storefront.banners.filter((banner) => banner.enabled),
     categories: db.categories,

@@ -24,6 +24,7 @@ import {
   DateValue,
 } from "@/services/admin/_components/commerce";
 import type { OrderView, RefundInput, ShipmentInput } from "@/lib/commerce";
+import { parseRing, splitRings } from "@/lib/ring";
 import { RefundForm } from "./refund-form";
 import { ShipmentForm } from "./shipment-form";
 export type OrderDetailsProps = {
@@ -38,6 +39,7 @@ export type OrderDetailsProps = {
 };
 export function OrderDetails(props: OrderDetailsProps) {
   const o = props.order;
+  const { rings } = splitRings(o.items);
   const [mode, setMode] = useState<"shipment" | "refund" | null>(null);
   const canShip =
     o.status === "confirmed" &&
@@ -89,6 +91,29 @@ export function OrderDetails(props: OrderDetailsProps) {
           />
           상품
         </h3>
+        {rings.map(({ key, lines, quantity }, index) => {
+          const { charms, tag, mark } = parseRing(key);
+          const nameOf = (code: string) => {
+            const line = lines.find((item) => item.skuCode === code);
+            return line ? `${line.name} (${line.optionLabel})` : code;
+          };
+          return (
+            <div
+              key={key}
+              className="space-y-1 rounded-control bg-muted p-3 text-body-sm"
+            >
+              <p className="font-semibold">
+                고리 {index + 1} × {quantity}
+              </p>
+              <p>왼쪽부터 {charms.map(nameOf).join(" → ") || "참 없음"}</p>
+              {tag ? (
+                <p>
+                  이름표 · 새길 글자 <strong>{mark || "없음"}</strong>
+                </p>
+              ) : null}
+            </div>
+          );
+        })}
         {o.items.map((item) => (
           <div
             key={item.id}
@@ -110,6 +135,11 @@ export function OrderDetails(props: OrderDetailsProps) {
                   <span>{item.optionLabel}</span>
                   <ReferenceValue value={item.skuCode}>SKU</ReferenceValue>
                 </div>
+                {item.ring ? (
+                  <p className="text-caption">
+                    고리 {rings.findIndex(({ key }) => key === item.ring) + 1}
+                  </p>
+                ) : null}
               </div>
             </div>
             <div className="shrink-0 text-right text-body-sm">
