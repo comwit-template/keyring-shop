@@ -86,7 +86,7 @@ export function HangFields({
           </p>
           <div className="flex flex-wrap gap-5">
             {image && (
-              <div className="relative size-60 shrink-0 rounded-control bg-[#a9781f]">
+              <div className="relative size-60 shrink-0 rounded-control bg-[#ab7119]">
                 <img
                   src={image.url}
                   width={image.width}

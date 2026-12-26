@@ -150,6 +150,47 @@ function openHoles(outside, flat, metal, w, h) {
   }
 }
 
+/** 둘레 reach 칸에서 가장 큰(또는 작은) 값을 퍼뜨린다. */
+function spread(from, pick, w, h, reach) {
+  const along = (values, step, lines, length, stride) => {
+    const to = new Float32Array(values.length);
+    for (let line = 0; line < lines; line++)
+      for (let n = 0; n < length; n++) {
+        let v = values[line * stride + n * step];
+        for (let d = -reach; d <= reach; d++)
+          v = pick(
+            v,
+            values[line * stride + clamp(n + d, 0, length - 1) * step],
+          );
+        to[line * stride + n * step] = v;
+      }
+    return to;
+  };
+  return along(along(from, 1, h, w, w), w, w, h, 1);
+}
+/** 쇠의 흰 빛은 색이 옅어 유리로 잘못 읽힌다. 쇠에 둘러싸인 좁은 틈을 쇠로 메운다. */
+function fillShine(metal, w, h, reach) {
+  const closed = spread(
+    spread(metal, Math.max, w, h, reach),
+    Math.min,
+    w,
+    h,
+    reach,
+  );
+  return metal.map((m, i) => Math.max(m, closed[i]));
+}
+/** 끈의 보푸라기에 묻은 바탕색은 쇠로 잘못 읽힌다. 두께가 있는 쇠만 남긴다. */
+function dropFuzz(metal, w, h, reach) {
+  const thick = spread(
+    spread(metal, Math.min, w, h, reach),
+    Math.max,
+    w,
+    h,
+    reach * 6,
+  );
+  return metal.map((m, i) => Math.min(m, thick[i]));
+}
+
 /** 회색 바탕의 유리. 밝은 곳은 흰 빛, 어두운 곳은 검은 그늘, 색이 있는 쇠고리는 그대로 남긴다. */
 function keyGrey(photo) {
   const { data, w, h } = photo;
@@ -171,6 +212,7 @@ function keyGrey(photo) {
   const flat = (i) => Math.abs(light[i]) < 9 && metal[i] < 0.2;
   const outside = silhouette(flat, w, h);
   openHoles(outside, flat, metal, w, h);
+  const shiny = fillShine(metal, w, h, Math.round(w / 80));
   const shade = new Float32Array(w * h * 4);
   const mask = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) {
@@ -178,7 +220,7 @@ function keyGrey(photo) {
     const l = light[i];
     const a = l >= 0 ? clamp(l / (255 - level)) : clamp(-l / level);
     const tone = l >= 0 ? 1 : 0;
-    const m = metal[i];
+    const m = shiny[i];
     for (let c = 0; c < 3; c++)
       shade[i * 4 + c] = tone * (1 - m) + (data[i * 3 + c] / 255) * m;
     shade[i * 4 + 3] = Math.max(a * (1 - m), m);
@@ -199,11 +241,12 @@ function shadeOf({ rgba, w, h }) {
     if (a > 0.9 && metal[i] < 0.2) seen.push(lum[i]);
   }
   const middle = median(seen) || 0.7;
+  const shiny = dropFuzz(fillShine(metal, w, h, 4), w, h, 4);
   const shade = new Float32Array(w * h * 4);
   const mask = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) {
     const a = rgba[i * 4 + 3];
-    const m = metal[i];
+    const m = shiny[i];
     const dark = lum[i] < middle;
     const depth = dark
       ? 1 - lum[i] / middle
@@ -270,25 +313,40 @@ function measure(solid, w, h, kind) {
       loop: { x: cx, y: cy, r: outer - wire / 2 },
     };
   }
-  // 맨 위 작은 고리의 가운데. 구멍이 막혀 보이면 위에서 조금 내려온 점을 쓴다.
-  let sum = 0;
-  let count = 0;
-  const band = Math.max(2, Math.round((bottom - top) * 0.02));
-  for (let y = top; y < top + band; y++)
-    for (let x = left; x <= right; x++)
-      if (full(x, y)) {
-        sum += x;
-        count++;
+  // 맨 위 작은 고리의 가운데. 말처럼 고리보다 높은 데가 있어도 둘러싸인 구멍 가운데 가장 위의 것을 쓴다.
+  const outside = silhouette((i) => solid[i] <= 0.5, w, h);
+  const seen = new Uint8Array(w * h);
+  const least = (bottom - top) ** 2 * 0.001;
+  for (let y = top; y < top + (bottom - top) * 0.35; y++)
+    for (let x = left; x <= right; x++) {
+      const start = y * w + x;
+      if (seen[start] || outside[start] || full(x, y)) continue;
+      const hole = [start];
+      seen[start] = 1;
+      let sumX = 0;
+      let sumY = 0;
+      for (let n = 0; n < hole.length; n++) {
+        const i = hole[n];
+        sumX += i % w;
+        sumY += (i / w) | 0;
+        for (const next of [i - 1, i + 1, i - w, i + w])
+          if (!seen[next] && !outside[next] && solid[next] <= 0.5) {
+            seen[next] = 1;
+            hole.push(next);
+          }
       }
-  const x = Math.round(sum / Math.max(1, count));
-  const hole = down(x, down(x, top, true), false);
-  const end = down(x, hole, true);
-  const limit = top + (bottom - top) * 0.3;
-  const found = hole < limit && end < limit + band && end - hole > 3;
+      if (hole.length > least)
+        return {
+          box,
+          hook: { x: sumX / hole.length, y: sumY / hole.length },
+          found: true,
+        };
+    }
+  // 구멍이 막혀 보이면 가운데 위에서 조금 내려온 점을 쓴다.
   return {
     box,
-    hook: { x, y: found ? (hole + end) / 2 : top + (bottom - top) * 0.05 },
-    found,
+    hook: { x: (left + right) / 2, y: top + (bottom - top) * 0.05 },
+    found: false,
   };
 }
 

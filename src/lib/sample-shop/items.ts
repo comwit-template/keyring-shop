@@ -144,7 +144,7 @@ export const items: SampleItem[] = [
     label: "Horse",
     category: "leather",
     price: 24000,
-    size: [52, 50, 9],
+    size: [51, 37, 9],
     description:
       "가죽 두 장을 맞대고 가장자리를 손바느질했어요. 납작해서 옷에 걸리지 않아요.",
   }),
@@ -208,7 +208,7 @@ export const items: SampleItem[] = [
     label: "Bell",
     category: "metal",
     price: 18000,
-    size: [27, 38, 24],
+    size: [32, 34, 24],
     description: "추를 뺀 종이라 소리는 나지 않아요. 가방 속이 조용해요.",
     scenes: [METAL],
   }),
@@ -218,7 +218,7 @@ export const items: SampleItem[] = [
     label: "Knot",
     category: "cord",
     price: 13000,
-    size: [26, 58, 6],
+    size: [30, 53, 6],
     description: "굵은 끈을 네 번 돌려 맸어요. 당겨도 풀리지 않아요.",
     ...inColors({ 진홍: "#a5242b", 먹: "#2c2a2b", 쪽: "#2d4c74" }),
   }),
@@ -228,7 +228,7 @@ export const items: SampleItem[] = [
     label: "Whistle",
     category: "metal",
     price: 22000,
-    size: [21, 48, 20],
+    size: [12, 48, 20],
     description: "불면 정말 소리가 나요. 입에 대기 전에 한 번 닦아 주세요.",
     scenes: [METAL],
   }),
@@ -238,7 +238,7 @@ export const items: SampleItem[] = [
     label: "Fist",
     category: "cord",
     price: 13000,
-    size: [26, 44, 10],
+    size: [30, 38, 10],
     description: "뱃사람이 밧줄 끝에 달던 둥근 매듭이에요. 손에 쥐기 좋아요.",
     ...inColors({ 흰색: "#ece6d8", 벽돌: "#a3472d" }),
   }),
@@ -259,7 +259,7 @@ export const items: SampleItem[] = [
     label: "Braid",
     category: "cord",
     price: 12000,
-    size: [14, 80, 7],
+    size: [16, 80, 7],
     description:
       "세 가닥을 땋고 끝을 짧게 풀어 뒀어요. 쓸수록 끝이 부드러워져요.",
   }),
@@ -323,9 +323,15 @@ export const ring = { max: 5, letters: 2 };
 
 /** 가방 사진 가로에 담긴 실제 길이(mm)와 고리를 거는 점. */
 export const bags = [
-  { name: "토트백", image: "bag-tote.webp", width: 430, x: 0.36, y: 0.4 },
-  { name: "숄더백", image: "bag-shoulder.webp", width: 340, x: 0.3, y: 0.46 },
-  { name: "백팩", image: "bag-backpack.webp", width: 400, x: 0.64, y: 0.4 },
+  { name: "토트백", image: "bag-tote.webp", width: 469, x: 0.345, y: 0.465 },
+  {
+    name: "숄더백",
+    image: "bag-shoulder.webp",
+    width: 357,
+    x: 0.232,
+    y: 0.472,
+  },
+  { name: "백팩", image: "bag-backpack.webp", width: 412, x: 0.628, y: 0.491 },
 ];
 
 /** 골라 둔 고리. `상품 id-옵션 차례` 를 왼쪽부터 적는다. */
@@ -360,8 +366,8 @@ export const sets = [
     "MO",
   ),
   setOf("긴 산책", "말, 호루라기, 진홍 매듭", "백팩", "brass-ring", [
-    "whistle-1",
     "leather-horse-1",
+    "whistle-1",
     "knot-1",
     "marble-1",
   ]),

@@ -16,6 +16,8 @@ export function CharmShow({ piece }: { piece: Piece }) {
   // 고리는 못에 안쪽이 걸리니 눈금을 사진의 바깥 둘레에서 잰다.
   const loop = hang.loop ?? { x: 0.5, y: 0.5, r: 0.45 };
   const top = ring ? (loop.y - hang.y) * hang.side - length / 2 : 0;
+  // 말처럼 가운데가 아닌 데를 거는 참은 눈금을 사진 가운데로 옮긴다.
+  const middle = (0.5 - hang.x) * hang.side;
   return (
     <div
       className="sk-show"
@@ -35,14 +37,14 @@ export function CharmShow({ piece }: { piece: Piece }) {
         </span>
         <span
           className="sk-rule sk-rule-y"
-          style={{ left: mm(width / 2 + 7), top: mm(top), height: mm(length) }}
+          style={{ left: mm(middle + width / 2 + 7), top: mm(top), height: mm(length) }}
         >
           <b>{length}mm</b>
         </span>
         <span
           className="sk-rule sk-rule-x"
           style={{
-            left: mm(-width / 2),
+            left: mm(middle - width / 2),
             top: mm(top + length + 5),
             width: mm(width),
           }}
