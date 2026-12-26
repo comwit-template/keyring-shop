@@ -303,16 +303,26 @@
 }
 .sk-paper a {
   font-weight: 600;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sk-color-link {
+  display: none;
+  font-size: 12px;
+  font-weight: 500;
+}
+.sk-tray .sk-color-link {
+  display: block;
 }
 .sk-paper a::after {
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 44px;
+  height: 100%;
 }
 .sk-paper a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
 }
 .sk-paper > span {
   font-variant-numeric: tabular-nums;
@@ -450,7 +460,8 @@
 
 /* ── 홈: 열쇠집 벽 ─────────────────────────────────── */
 .sk-wall {
-  --mm: min(0.232vw, 0.36svh);
+  /* 긴 참을 걸어도 합계 위의 안내 한 줄을 가리지 않도록 한다. */
+  --mm: min(0.232vw, 0.36svh, calc((clamp(560px, 100svh, 76vw) - 280px) / 194));
   height: clamp(560px, 100svh, 76vw);
   margin-top: calc(-1 * var(--head) - env(safe-area-inset-top));
   overflow: hidden;
@@ -555,6 +566,7 @@
   box-shadow: 0 3px 5px rgb(40 24 0 / 32%);
 }
 .sk-hint {
+  pointer-events: none;
   position: absolute;
   right: 0;
   bottom: calc(100% + 14px);
@@ -972,7 +984,7 @@
   text-underline-offset: 7px;
 }
 .sk-bench-ring {
-  --mm: min(calc((100svh - var(--head) - 270px) / 166), 0.3vw);
+  --mm: min(calc((100svh - var(--head) - 308px) / 166), 0.3vw);
   position: relative;
   flex: 1;
   z-index: 4;
@@ -1880,22 +1892,32 @@
     font-size: 24px;
   }
   .sk-center .sk-hang-point {
+    --mm: min(calc((var(--zone) - 164px) / 160), 2.6px);
     top: 72px;
   }
   .sk-receipt {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 8px var(--side);
+    gap: 6px;
+    padding: 8px 12px;
     box-shadow: none;
   }
   .sk-receipt .sk-sum {
     flex: 1;
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 8px;
   }
-  .sk-receipt dt {
+  .sk-receipt .sk-sum > div {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .sk-receipt .sk-sum > div:last-child {
+    grid-column: 1 / -1;
+  }
+  .sk-receipt .sk-sum > div:nth-child(2) dt {
     position: absolute;
     overflow: hidden;
     width: 1px;
@@ -1919,7 +1941,7 @@
   }
   .sk-receipt-buy [class*="h-10"] {
     height: 44px;
-    padding-inline: 13px;
+    padding-inline: clamp(6px, 2.4vw, 13px);
     font-size: 14px;
   }
   .sk-receipt-buy [role="alert"] {
@@ -1930,9 +1952,9 @@
   }
   .sk-receipt .sk-hint {
     right: var(--side);
-    bottom: calc(100% + 10px);
+    bottom: calc(100% + 6px);
     left: var(--side);
-    font-size: 14px;
+    font-size: 13px;
   }
   .sk-pegs {
     position: relative;
@@ -1949,6 +1971,9 @@
   /* 손가락으로는 색 점이 작아 내 고리와 상세에서 고른다. */
   .sk-wall .sk-dots {
     display: none;
+  }
+  .sk-wall .sk-color-link {
+    display: block;
   }
   .sk-wall .sk-paper {
     font-size: 13px;
@@ -2073,7 +2098,7 @@
     padding: 0 var(--side);
   }
   .sk-bench-ring {
-    --mm: min(calc((46svh - 34px) / 160), 2.4px);
+    --mm: min(calc((46svh - 62px) / 160), 2.4px);
     flex: none;
     height: clamp(270px, 46svh, 430px);
   }
@@ -2113,7 +2138,10 @@
     clip-path: inset(0 0 -100px);
   }
   .sk-engraver .sk-engrave-show {
-    height: clamp(200px, 32svh, 320px);
+    height: clamp(190px, 26svh, 300px);
+  }
+  .sk-engraver .sk-panel {
+    gap: 16px;
   }
 
   .shop-section {
@@ -2230,21 +2258,27 @@
   .sk-wall .sk-dots {
     display: none;
   }
-}
-/* 낮은 PC 화면. */
-@media (min-width: 769px) and (max-height: 680px) {
-  .sk-wall {
-    --mm: min(0.232vw, 0.31svh);
+  .sk-wall .sk-color-link {
+    display: block;
   }
 }
 @media (max-width: 768px) and (max-height: 720px) {
   .sk-bench-ring {
-    --mm: min(calc((35svh - 32px) / 158), 2.4px);
+    --mm: min(calc((35svh - 60px) / 158), 2.4px);
     height: clamp(210px, 35svh, 430px);
   }
   .sk-tray {
     --mm: 1.12px;
     height: 158px;
+  }
+}
+@media (max-width: 359px) {
+  .sk-receipt-buy [class*="h-10"] {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .sk-receipt {
+    padding-inline: 8px;
   }
 }
 /* 폭이 넓은 휴대폰과 세로로 든 태블릿. */

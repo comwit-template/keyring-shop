@@ -57,7 +57,7 @@ function CartItems({ userId }: { userId: string }) {
   if (cart.items.length === 0)
     return (
       <div className="shop-empty">
-        <p>아직 담은 상품이 없어요.</p>
+        <p>장바구니가 비어 있습니다.</p>
         <div>
           <Button size="lg" asChild>
             <Link href="/ring">{text.pages.ring}</Link>
@@ -77,7 +77,7 @@ function CartItems({ userId }: { userId: string }) {
         <ul className="shop-cart-list">
           {rings.map(({ key, lines, quantity, unitPrice }) => {
             const { mark } = parseRing(key);
-            const name = "내가 건 고리";
+            const name = "맞춤 키링";
             return (
               <li key={key}>
                 <Link
@@ -99,7 +99,7 @@ function CartItems({ userId }: { userId: string }) {
                         {!line.purchasable && <em> 품절 또는 재고 부족</em>}
                       </li>
                     ))}
-                    {mark && <li>새길 글자 {mark}</li>}
+                    {mark && <li>이니셜 각인 {mark}</li>}
                   </ul>
                   <Stepper
                     label={name}
@@ -178,11 +178,11 @@ function CartItems({ userId }: { userId: string }) {
         </dl>
         {state.busy || cart.items.some((item) => !item.purchasable) ? (
           <Button size="lg" disabled>
-            주문하기
+            주문서 보기
           </Button>
         ) : (
           <Button size="lg" asChild>
-            <Link href="/checkout">주문하기</Link>
+            <Link href="/checkout">주문서 보기</Link>
           </Button>
         )}
         <p className="sk-note">

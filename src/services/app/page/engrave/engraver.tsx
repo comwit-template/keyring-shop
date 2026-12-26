@@ -64,7 +64,7 @@ export function Engraver() {
       >
         <h1 className="shop-page-title">{text.pages.engrave}</h1>
         <p className="shop-description">{piece.product.description}</p>
-        <TextField label={`새길 글자 · 영문과 숫자 ${letters}자까지`}>
+        <TextField label={`새길 글자 · 최대 ${letters}자`}>
           <Input
             className="sk-letters"
             value={mark}
@@ -89,7 +89,7 @@ export function Engraver() {
             <dd>{formatGrams(piece.hang.grams)}</dd>
           </div>
           <div>
-            <dt>새김까지</dt>
+            <dt>각인 포함</dt>
             <dd>{formatMoney(piece.sku.price)}</dd>
           </div>
         </dl>

@@ -75,7 +75,7 @@ export function RingSum({
       <div>
         <dt>{text.charms}</dt>
         <dd>
-          {view.charms.length}/{limits.max}
+          {view.charms.length}/{limits.max}개
         </dd>
       </div>
       <div>

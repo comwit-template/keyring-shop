@@ -80,7 +80,7 @@ export function usePurchase({
             disabled={blocked}
             onClick={() => void submit(true)}
           >
-            구매하기
+            담고 장바구니 보기
           </Button>
         )
       )}

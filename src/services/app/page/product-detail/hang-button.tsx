@@ -46,7 +46,7 @@ export function HangButton({
           router.push("/ring");
         }}
       >
-        이 고리에 걸기
+        이 고리로 변경
       </Button>
     );
   // 전체 상품을 아직 못 읽었으면 이 상품만으로도 걸 수 있다.
@@ -54,11 +54,11 @@ export function HangButton({
   const next = hangCharm(list, mine, sku.code, max);
   return next === mine ? (
     <Button size="lg" asChild>
-      <Link href="/ring">{max}개가 다 찼어요</Link>
+      <Link href="/ring">내 고리 보기 ({max}개)</Link>
     </Button>
   ) : (
     <Button size="lg" onClick={() => setMine(next)}>
-      고리에 걸기
+      내 고리에 걸기
     </Button>
   );
 }

@@ -36,7 +36,7 @@ export function SetCard({
   return (
     <article className="sk-set">
       {bag && (
-        <Link href={href} aria-label={`${set.name} 고쳐 보기`}>
+        <Link href={href} aria-label={`${set.name} 조합 바꾸기`}>
           <BagView bag={bag} view={view} eager={eager} />
         </Link>
       )}
@@ -51,7 +51,7 @@ export function SetCard({
         <div className="sk-set-buy">
           <AddRing view={view} label="이대로 담기" />
           <Button size="lg" variant="outline" asChild>
-            <Link href={href}>고쳐 보기</Link>
+            <Link href={href}>조합 바꾸기</Link>
           </Button>
         </div>
       </div>

@@ -117,7 +117,7 @@ function QuickHang({
       }
     >
       {hung ? <Check /> : <Plus />}
-      {hung ? "걸었어요" : text.hang}
+      {hung ? text.unhang : text.hang}
     </Button>
   );
 }

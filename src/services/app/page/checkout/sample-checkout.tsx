@@ -22,9 +22,10 @@ export function SampleCheckout() {
     cart: shopper ? s.cart.load(shopper.id) : s.cart,
     cartActions: s.actions,
   }));
-  const { actions, pending } = useCheckout((s) => ({
+  const { actions, pending, error } = useCheckout((s) => ({
     actions: s.actions,
     pending: s.isSaving,
+    error: s.error,
   }));
   const hydrated = useHydrated();
   const [agreed, setAgreed] = useState(false);
@@ -34,7 +35,7 @@ export function SampleCheckout() {
       <main className="shop-section sk-checkout">
         <h1 className="shop-page-title">주문서</h1>
         <div className="shop-empty">
-          <p>담은 상품이 없어요.</p>
+          <p>장바구니가 비어 있습니다.</p>
           <Button asChild>
             <Link href="/products">상품 둘러보기</Link>
           </Button>
@@ -48,6 +49,7 @@ export function SampleCheckout() {
         {text.cart}로 돌아가기
       </Link>
       <h1 className="shop-page-title">주문서</h1>
+      <p className="mb-4">{text.sampleOrder}</p>
       <OrderLines items={cart.data.items} shippingFee={cart.data.shippingFee} />
       <form
         className="sk-form"
@@ -59,7 +61,10 @@ export function SampleCheckout() {
           await cartActions.refresh();
         }}
       >
-        <h2>배송지</h2>
+        <h2>배송지 (선택)</h2>
+        <p className="sk-note">
+          배송지는 비워 두셔도 됩니다. 입력한 배송지는 저장하지 않습니다.
+        </p>
         <AddressFields />
         {engraved && <EngraveAgree checked={agreed} onChange={setAgreed} />}
         <Button
@@ -71,11 +76,10 @@ export function SampleCheckout() {
             cart.data.items.some((line) => !line.purchasable)
           }
         >
-          {cart.data.totalLabel} 주문하기
+          {pending ? "저장 중…" : `${cart.data.totalLabel} 주문 체험하기`}
         </Button>
-        <p className="sk-note">
-          {text.sampleOrder} 적은 배송지는 저장하지 않아요.
-        </p>
+        {error && <p role="alert">{error}</p>}
+        <p className="sk-note">체험 주문 내역은 이 브라우저에만 저장합니다.</p>
       </form>
     </main>
   );

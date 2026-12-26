@@ -87,11 +87,11 @@ export function HookWall({
             {engrave && (
               <Button size="lg" variant="outline" asChild>
                 <Link href="/engrave">
-                  {view.pick.mark ? `이니셜 ${view.pick.mark}` : "이니셜"}
+                  {view.pick.mark ? `이니셜 ${view.pick.mark}` : "이니셜 각인"}
                 </Link>
               </Button>
             )}
-            <AddRing view={view} label="담기" />
+            <AddRing view={view} />
           </div>
         </div>
       </RingZone>

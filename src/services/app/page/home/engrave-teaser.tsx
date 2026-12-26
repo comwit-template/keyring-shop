@@ -6,8 +6,6 @@ import { Button } from "@/lib/components/ui/button";
 import { defaultSku, findPiece } from "@/lib/ring";
 import { hookStyle, Nail, PiecePhoto } from "@/services/app/_components/piece";
 
-const COUNT = ["", "한", "두", "세", "네", "다섯", "여섯"];
-
 /** 크게 건 이름표. 새긴 글자는 예시다. */
 export function EngraveTeaser({
   tag,
@@ -32,13 +30,12 @@ export function EngraveTeaser({
         </span>
       </div>
       <div>
-        <h2>{COUNT[letters]} 글자면 충분해요</h2>
+        <h2>{tag.name} 이니셜 각인</h2>
         <p>
-          {tag.name}에 영문과 숫자를 {letters}자까지 새겨 고리에 함께 걸어요.{" "}
-          {formatMoney(piece.sku.price)}.
+          영문 대문자·숫자 최대 {letters}자 · {formatMoney(piece.sku.price)}
         </p>
         <Button size="lg" asChild>
-          <Link href="/engrave">이니셜 새기기</Link>
+          <Link href="/engrave">이니셜 미리 보기</Link>
         </Button>
       </div>
     </section>

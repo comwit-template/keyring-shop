@@ -25,10 +25,16 @@ export function OrderLines({
           <div key={key} className="sk-order-line">
             <RingThumb ringKey={key} products={products} />
             <span className="flex-1">
-              내가 건 고리 × {quantity}
+              맞춤 키링 × {quantity}
               <small className="block text-muted-foreground">
-                {lines.map(({ name }) => name).join(", ")}
-                {mark && ` · 새길 글자 ${mark}`}
+                {lines
+                  .map(({ name, optionLabel }) =>
+                    optionLabel && optionLabel !== commerceText.defaultOption
+                      ? `${name}(${optionLabel})`
+                      : name,
+                  )
+                  .join(", ")}
+                {mark && ` · 이니셜 각인 ${mark}`}
               </small>
             </span>
             <b>{formatMoney(unitPrice * quantity)}</b>

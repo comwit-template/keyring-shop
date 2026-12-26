@@ -44,8 +44,8 @@ export function OnBag({ piece }: { piece: Piece }) {
         label={`${bag.name}에 단 ${piece.product.name}. 실제 크기 비율이에요.`}
       />
       <div>
-        <h2>가방에 달면 이만해요</h2>
-        <p>가방과 고리를 같은 비율로 그렸어요.</p>
+        <h2>가방에 달았을 때 크기 비교</h2>
+        <p>가방과 키링의 실제 크기 비율을 반영했습니다.</p>
         <div className="sk-views" role="group" aria-label="가방 고르기">
           {bags.map(({ name }) => (
             <Button

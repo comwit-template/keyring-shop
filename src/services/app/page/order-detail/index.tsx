@@ -40,6 +40,11 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
       <p className="mt-1 mb-8">
         {order.statusLabel} · {order.paymentLabel} · {order.fulfillmentLabel}
       </p>
+      {order.status === "sample" && (
+        <p className="mb-4">
+          이 브라우저에만 저장한 내역입니다. 실제 주문은 접수하지 않았습니다.
+        </p>
+      )}
       <ul className="shop-cart-list">
         {rings.map(({ key, lines, quantity, unitPrice }) => {
           const { mark } = parseRing(key);
@@ -47,7 +52,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
             <li key={key}>
               <RingThumb ringKey={key} products={products} />
               <div>
-                <h2>내가 건 고리</h2>
+                <h2>맞춤 키링</h2>
                 <ul className="sk-ring-lines">
                   {lines.map((line) => (
                     <li key={line.id}>
@@ -56,7 +61,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
                         ` ${line.optionLabel}`}
                     </li>
                   ))}
-                  {mark && <li>새길 글자 {mark}</li>}
+                  {mark && <li>이니셜 각인 {mark}</li>}
                 </ul>
                 <p>{quantity}개</p>
               </div>
@@ -89,7 +94,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           <dd>{order.shippingLabel}</dd>
         </div>
         <div>
-          <dt>총 결제금액</dt>
+          <dt>{order.status === "sample" ? "총 주문 금액" : "총 결제 금액"}</dt>
           <dd>{order.totalLabel}</dd>
         </div>
         <div>

@@ -471,7 +471,12 @@ export function Peg({
         />
       </button>
       <div className="sk-paper" style={{ top: mm(hang.length + 8) }}>
-        <Link href={`/products/${product.id}`}>{product.name}</Link>
+        <Link href={`/products/${product.id}`}>
+          {product.name}
+          {colors.length > 1 && (
+            <span className="sk-color-link">색상 선택</span>
+          )}
+        </Link>
         <span>{soldOut ? "품절" : formatMoney(sku.price)}</span>
         {colors.length > 1 && (
           <div
@@ -591,10 +596,14 @@ export function RingZone({
 export function BoardHint() {
   const { view, message, limits } = useBoard();
   const full = message === text.fullRing(limits.max);
-  if (!full && view.charms.length) return null;
+
   return (
     <p className="sk-hint" aria-hidden="true">
-      {full ? message : text.emptyRing}
+      {full
+        ? message
+        : view.charms.length
+          ? "걸린 참을 누르면 빠지고, 끌면 순서가 바뀝니다."
+          : text.emptyRing}
     </p>
   );
 }

@@ -66,25 +66,22 @@ export const categories: { id: string; name: string; image?: string }[] = [
   { id: "ring", name: "고리와 이름표" },
 ];
 
-const facts: SampleItem["facts"] = [
-  ["소재", "소재를 적어 주세요"],
-  ["도금", "도금을 적어 주세요"],
-  ["제조국", "제조국을 적어 주세요"],
-  ["제조·판매업자", "업체 이름을 적어 주세요"],
+const facts = (material?: string): SampleItem["facts"] => [
+  ...(material ? [["주요 소재", material] as [string, string]] : []),
   ["사용 연령", "14세 이상"],
 ];
 export const detailNotice =
-  "14세 이상이 쓰는 물건이에요. 작은 부품이 있으니 어린이와 반려동물이 삼키지 않게 해 주세요. 금속 알레르기가 있으면 소재를 먼저 확인해 주세요.";
+  "14세 이상용입니다. 어린이와 반려동물이 작은 부품을 삼키지 않도록 주의해 주세요. 금속 알레르기가 있다면 사용 전 소재를 확인해 주세요.";
 
 const METAL = {
   image: "material-metal.webp",
-  title: "만질수록 달라져요",
-  text: "자주 닿는 모서리부터 반들반들해져요. 물에 젖으면 마른 천으로 닦아 주세요.",
+  title: "금속 참과 고리 관리법",
+  text: "손이 자주 닿는 모서리부터 광택이 납니다. 물에 젖으면 마른 천으로 닦아 주세요.",
 };
 const GLASS = {
   image: "material-glass.webp",
-  title: "빛이 지나가요",
-  text: "두꺼운 유리라 해가 들면 가방 위에 색이 비쳐요. 단단한 바닥에 떨어뜨리면 깨질 수 있어요.",
+  title: "유리 참 취급 시 주의사항",
+  text: "단단한 바닥에 떨어뜨리면 유리가 깨질 수 있습니다.",
 };
 
 /** 유리와 끈은 사진 한 장에 색을 입힌다. 색을 더하면 옵션도 같은 이름으로 생긴다. */
@@ -109,7 +106,7 @@ const charm = (
       grams,
       tint: Boolean(item.options),
     },
-    facts,
+    facts: facts(categories.find(({ id }) => id === item.category)?.name),
   };
 };
 
@@ -123,7 +120,7 @@ export const items: SampleItem[] = [
     price: 16000,
     size: [25, 46, 18],
     description:
-      "떨어지기 바로 전의 물방울. 아래로 갈수록 두꺼워서 걸을 때 묵직하게 흔들려요.",
+      "아래쪽이 두꺼운 유리 참입니다. 호박, 물빛, 이끼 세 가지 색 중에서 고를 수 있습니다.",
     ...inColors({ 호박: "#c96f1a", 물빛: "#6fa9bb", 이끼: "#6f7a34" }),
     scenes: [GLASS],
   }),
@@ -135,7 +132,7 @@ export const items: SampleItem[] = [
     price: 15000,
     size: [17, 68, 12],
     description:
-      "설탕 한 숟갈도 못 뜨는 크기예요. 옆에 걸린 참과 부딪히면 가는 소리가 나요.",
+      "길이 68mm의 작은 금속 숟가락. 다른 참에 닿으면 가느다란 소리가 납니다.",
     scenes: [METAL],
   }),
   charm({
@@ -145,8 +142,7 @@ export const items: SampleItem[] = [
     category: "leather",
     price: 24000,
     size: [51, 37, 9],
-    description:
-      "가죽 두 장을 맞대고 가장자리를 손바느질했어요. 납작해서 옷에 걸리지 않아요.",
+    description: "가죽 두 장을 맞대고 가장자리를 손바느질한 납작한 참입니다.",
   }),
   charm({
     id: "marble",
@@ -155,7 +151,7 @@ export const items: SampleItem[] = [
     category: "glass",
     price: 14000,
     size: [25, 35, 22],
-    description: "속에 공기 방울이 남은 유리구슬. 방울 자리는 하나하나 달라요.",
+    description: "유리 안의 기포 위치는 구슬마다 다릅니다.",
     ...inColors({ 초록: "#2f7355", 남색: "#28407c" }),
     scenes: [GLASS],
   }),
@@ -166,8 +162,7 @@ export const items: SampleItem[] = [
     category: "metal",
     price: 21000,
     size: [35, 38, 16],
-    description:
-      "바닷가에서 주운 것처럼 결이 고르지 않아요. 뒤는 움푹 비었어요.",
+    description: "앞면에 조개 무늬를 낸 금속 참입니다. 뒷면은 오목합니다.",
     scenes: [METAL],
   }),
   charm({
@@ -177,8 +172,7 @@ export const items: SampleItem[] = [
     category: "leather",
     price: 17000,
     size: [18, 76, 8],
-    description:
-      "얇게 자른 가죽을 감아 묶었어요. 가장 길어서 가운데에 잘 어울려요.",
+    description: "얇게 자른 가죽을 감아 묶은 76mm 길이의 술입니다.",
   }),
   charm({
     id: "glass-pear",
@@ -187,7 +181,7 @@ export const items: SampleItem[] = [
     category: "glass",
     price: 19000,
     size: [28, 47, 26],
-    description: "한 손에 쏙 들어오는 배 한 알. 꼭지는 금속이에요.",
+    description: "유리로 만든 배에 금속 꼭지를 달았습니다.",
     ...inColors({ 연두: "#a9b23e", 자두: "#7d2b45" }),
     soldOut: ["자두"],
     scenes: [GLASS],
@@ -199,8 +193,7 @@ export const items: SampleItem[] = [
     category: "leather",
     price: 18000,
     size: [25, 62, 7],
-    description:
-      "아무 문도 못 여는 열쇠. 진짜 열쇠 사이에 끼워 두면 찾기 쉬워요.",
+    description: "금속 열쇠 사이에서 손끝으로 구별하기 쉬운 가죽 참입니다.",
   }),
   charm({
     id: "bell",
@@ -209,7 +202,7 @@ export const items: SampleItem[] = [
     category: "metal",
     price: 18000,
     size: [32, 34, 24],
-    description: "추를 뺀 종이라 소리는 나지 않아요. 가방 속이 조용해요.",
+    description: "안쪽의 추를 빼서 흔들어도 종소리가 나지 않습니다.",
     scenes: [METAL],
   }),
   charm({
@@ -219,7 +212,8 @@ export const items: SampleItem[] = [
     category: "cord",
     price: 13000,
     size: [30, 53, 6],
-    description: "굵은 끈을 네 번 돌려 맸어요. 당겨도 풀리지 않아요.",
+    description:
+      "굵은 끈을 네 번 감아 엮은 매듭입니다. 무게는 6g으로 참 중 가장 가볍습니다.",
     ...inColors({ 진홍: "#a5242b", 먹: "#2c2a2b", 쪽: "#2d4c74" }),
   }),
   charm({
@@ -229,7 +223,8 @@ export const items: SampleItem[] = [
     category: "metal",
     price: 22000,
     size: [12, 48, 20],
-    description: "불면 정말 소리가 나요. 입에 대기 전에 한 번 닦아 주세요.",
+    description:
+      "불면 소리가 나는 금속 호루라기입니다. 사용 전에 입이 닿는 부분을 닦아 주세요.",
     scenes: [METAL],
   }),
   charm({
@@ -239,7 +234,8 @@ export const items: SampleItem[] = [
     category: "cord",
     price: 13000,
     size: [30, 38, 10],
-    description: "뱃사람이 밧줄 끝에 달던 둥근 매듭이에요. 손에 쥐기 좋아요.",
+    description:
+      "밧줄 끝에 쓰는 둥근 매듭을 손에 쥐기 좋은 크기로 만들었습니다.",
     ...inColors({ 흰색: "#ece6d8", 벽돌: "#a3472d" }),
   }),
   charm({
@@ -250,7 +246,7 @@ export const items: SampleItem[] = [
     price: 23000,
     size: [28, 41, 32],
     description:
-      "열쇠 구멍만 있고 열리지는 않아요. 벽에서 가장 무거운 참이에요.",
+      "열리지 않는 장식용 자물쇠입니다. 32g으로 참 중 가장 무겁습니다.",
     scenes: [METAL],
   }),
   charm({
@@ -261,7 +257,7 @@ export const items: SampleItem[] = [
     price: 12000,
     size: [16, 80, 7],
     description:
-      "세 가닥을 땋고 끝을 짧게 풀어 뒀어요. 쓸수록 끝이 부드러워져요.",
+      "세 가닥을 땋고 끝을 짧게 풀어 만든 끈입니다. 길이는 80mm, 무게는 7g입니다.",
   }),
   {
     id: "brass-ring",
@@ -270,11 +266,11 @@ export const items: SampleItem[] = [
     category: "ring",
     price: 24000,
     description:
-      "주먹만 한 고리. 참 다섯 개를 걸어도 자리가 남아요. 옆을 눌러 열고, 놓으면 닫혀요.",
+      "지름 80mm의 황동 고리입니다. 옆면을 누르면 열리고 손을 놓으면 닫힙니다.",
     images: ["brass-ring.webp"],
     hang: { kind: "ring", width: 80, length: 80, grams: 38 },
     scenes: [METAL],
-    facts,
+    facts: facts("황동"),
   },
   {
     id: "small-ring",
@@ -282,8 +278,7 @@ export const items: SampleItem[] = [
     label: "Small ring",
     category: "ring",
     price: 17000,
-    description:
-      "작은 가방이나 열쇠에 거는 고리. 참 두세 개를 걸었을 때 가장 예뻐요.",
+    description: "작은 가방이나 열쇠에 달기 좋은 지름 54mm의 황동 고리입니다.",
     images: ["brass-ring.webp"],
     hang: {
       kind: "ring",
@@ -293,7 +288,7 @@ export const items: SampleItem[] = [
       place: "small-ring",
     },
     scenes: [METAL],
-    facts,
+    facts: facts("황동"),
   },
   {
     id: "brass-tag",
@@ -302,11 +297,11 @@ export const items: SampleItem[] = [
     category: "ring",
     price: 11000,
     description:
-      "영문과 숫자를 두 글자까지 새겨 드려요. 새기는 값은 이름표에 들어 있어요.",
+      "영문 대문자와 숫자를 조합해 최대 2자까지 새길 수 있습니다. 이름표 가격에 각인비가 포함됩니다.",
     images: ["brass-tag.webp"],
     hang: { kind: "tag", width: 27, length: 43, grams: 14 },
     scenes: [METAL],
-    facts,
+    facts: facts("황동"),
   },
 ];
 
@@ -359,7 +354,7 @@ export const sets = [
   ]),
   setOf(
     "월요일",
-    "검은 술 하나, 이니셜 하나",
+    "검은 가죽 술과 종, MO 이름표",
     "숄더백",
     "small-ring",
     ["bell-1", "leather-tassel-1"],
@@ -378,7 +373,7 @@ export const sets = [
   ]),
   setOf(
     "빈집",
-    "자물쇠와 못 여는 열쇠",
+    "자물쇠와 가죽 열쇠, 07 이름표",
     "숄더백",
     "brass-ring",
     ["padlock-1", "leather-key-1"],
@@ -396,8 +391,8 @@ export const banners = [
     image: "banner-wrap.webp",
     mobileImage: "banner-wrap-m.webp",
     alt: "열쇠 봉투에 담아 끈으로 묶은 고리",
-    title: "열쇠 봉투에 담아 보내요",
-    text: "걸어 둔 그대로 종이에 끼워 넣어요.",
+    title: "열쇠 봉투 포장",
+    text: "고른 순서대로 참을 걸어 종이에 고정한 뒤 봉투에 담아 보냅니다.",
     color: "#4b3a1c",
     href: "/sets",
   },

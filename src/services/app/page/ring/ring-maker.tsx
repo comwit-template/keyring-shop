@@ -31,7 +31,7 @@ import { RingParts } from "./ring-parts";
 
 /**
  * 내 고리. 주소에 고리가 적혀 있으면(친구가 보낸 주소, 완성품) 그 고리를 열고 주소를 고친다.
- * 내가 걸어 둔 고리는 "내 고리로 두기" 를 누를 때만 바뀐다.
+ * 내가 걸어 둔 고리는 "내 고리를 이 조합으로 교체"를 누를 때만 바뀐다.
  */
 export function RingMaker() {
   const params = usePageParams("/ring");
@@ -58,7 +58,7 @@ export function RingMaker() {
   const view = resolveRing(products, pick, limits);
   const bagName = chosen ?? params.get("bag") ?? "";
   const bag = bags.find(({ name }) => name === bagName);
-  // 서버를 기다리지 않고 바로 바꾼다. 받은 고리는 고친 대로 주소에 남아 다시 보낼 수 있다.
+  // 서버를 기다리지 않고 바로 바꾼다. 키링 조합은 고친 대로 주소에 남아 다시 보낼 수 있다.
   const onPick = (next: RingPick) =>
     sent === null
       ? setMine(next)
@@ -72,12 +72,12 @@ export function RingMaker() {
         await navigator.share({ title: shopInfo.name, url });
       else {
         await navigator.clipboard.writeText(url);
-        toast.success("주소를 복사했어요. 열면 이 고리가 그대로 보여요.");
+        toast.success("키링 조합 링크를 복사했습니다.");
       }
     } catch (error) {
       // 공유 창을 닫은 것은 오류가 아니다.
       if (!(error instanceof DOMException && error.name === "AbortError"))
-        toast.error("주소를 복사하지 못했어요.");
+        toast.error("키링 조합을 공유하지 못했습니다.");
     }
   }
 
@@ -128,11 +128,10 @@ export function RingMaker() {
 
       <div className="sk-panel">
         <h1 className="shop-page-title">
-          {sent === null ? text.pages.ring : "받은 고리"}
+          {sent === null ? text.pages.ring : "키링 조합"}
         </h1>
         {sent !== null && (
           <p className="sk-sent">
-            고쳐도 내 고리는 그대로 있어요.
             <Button
               variant="plain"
               size="none"
@@ -142,7 +141,7 @@ export function RingMaker() {
                 window.history.replaceState(null, "", "/ring");
               }}
             >
-              내 고리로 두기
+              내 고리를 이 조합으로 교체
             </Button>
           </p>
         )}
@@ -162,7 +161,7 @@ export function RingMaker() {
             onClick={() => void share()}
           >
             <Share2 />
-            보내기
+            공유하기
           </Button>
         </div>
         <div className="sk-before">
@@ -170,7 +169,7 @@ export function RingMaker() {
           {shopInfo.exchange && <p>교환·반품 · {shopInfo.exchange}</p>}
           {view.pick.mark && shopInfo.engraved && <p>{shopInfo.engraved}</p>}
           <p>
-            <Link href="/sets">완성품</Link>에서 골라 고칠 수도 있어요.
+            <Link href="/sets">다른 완성품 보기</Link>
           </p>
         </div>
       </div>

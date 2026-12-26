@@ -17,15 +17,27 @@ export function ShopFooter() {
         <Link href="/account/orders">{text.pages.orders}</Link>
       </nav>
       <p>
-        <a href={`mailto:${shopInfo.email}`}>{shopInfo.email}</a>
-        <br />
-        {[shopInfo.phone, shopInfo.hours].filter(Boolean).join(" · ")}
+        {shopInfo.email && (
+          <>
+            <a href={`mailto:${shopInfo.email}`}>{shopInfo.email}</a>
+            <br />
+          </>
+        )}
+        {[shopInfo.phone, shopInfo.hours && `운영 시간 ${shopInfo.hours}`]
+          .filter(Boolean)
+          .join(" · ")}
       </p>
       <p>
-        {shopInfo.company} · 대표 {shopInfo.owner} · 사업자등록번호{" "}
-        {shopInfo.businessNumber}
-        <br />
-        통신판매업 {shopInfo.mailOrderNumber} · {shopInfo.address}
+        {[
+          shopInfo.company,
+          shopInfo.owner && `대표 ${shopInfo.owner}`,
+          shopInfo.businessNumber &&
+            `사업자등록번호 ${shopInfo.businessNumber}`,
+          shopInfo.mailOrderNumber && `통신판매업 ${shopInfo.mailOrderNumber}`,
+          shopInfo.address,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
       </p>
     </footer>
   );
